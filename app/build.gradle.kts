@@ -24,8 +24,8 @@ android {
     applicationId = "com.soloprono.plantpulse"
     minSdk = 24
     targetSdk = 36
-    versionCode = 10
-    versionName = "2.0"
+    versionCode = 11
+    versionName = "2.1"
     
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -86,6 +86,7 @@ googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.W
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
 dependencies {
+    implementation(libs.android.billing.ktx)
     implementation(libs.play.review)
     implementation(libs.play.review.ktx)
     implementation(libs.play.app.update)
