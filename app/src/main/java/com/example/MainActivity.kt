@@ -1,5 +1,10 @@
 package com.example
 
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import com.example.update.InAppUpdateController
+import com.example.update.InAppUpdateHost
+
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -23,14 +28,28 @@ import com.example.ui.components.ShareAppDialog
 import com.example.ui.components.CitySelectorDialog
 
 class MainActivity : ComponentActivity() {
+    private lateinit var inAppUpdateController: InAppUpdateController
+
+    private val inAppUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        inAppUpdateController.handleActivityResult(result.resultCode)
+    }
+
     private val viewModel: PlantViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        inAppUpdateController = InAppUpdateController(this).also {
+            it.attach(inAppUpdateLauncher)
+        }
+        inAppUpdateController.checkForUpdates(manual = false, autoLaunchFlow = true)
         enableEdgeToEdge()
         com.example.util.PlantNotificationScheduler.schedulePeriodicReminders(applicationContext)
 
         setContent {
+            InAppUpdateHost(controller = inAppUpdateController) {
+
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
             PlantPulseTheme(themeMode = uiState.themeMode) {
@@ -136,6 +155,28 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        
+            }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.resumeStalledUpdateIfNeeded()
+    }
+
+    override fun onStop() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStop()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onDestroy()
+        super.onDestroy()
     }
 }
